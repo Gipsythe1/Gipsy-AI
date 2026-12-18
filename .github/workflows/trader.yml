@@ -1,0 +1,39 @@
+
+name: NN Trader V2 Paper Trading
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 22:30 UTC, Monday to Friday
+    - cron: "30 22 * * 1-5"
+
+permissions:
+  contents: read
+
+jobs:
+  trade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Train neural network
+        run: python nn_trader_v2.py train SPY
+
+      - name: Execute paper trading
+        env:
+          ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
+          ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
+        run: python nn_trader_v2.py trade SPY
