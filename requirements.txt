@@ -1,0 +1,7 @@
+
+yfinance
+scikit-learn
+pandas
+numpy
+joblib
+alpaca-py
